@@ -1,0 +1,29 @@
+{
+  "name": "synapses-education-launcher",
+  "version": "1.0.0",
+  "description": "Education launcher with post-creation debugging",
+  "main": "dist/main.js",
+    "scripts": {
+    "start": "electron .",
+    "start:debug": "cross-env DEBUG=true electron .",
+    "dev": "concurrently \"tsc -w\" \"nodemon --watch dist --exec 'electron .'\" ",
+    "build": "tsc",
+    "diagnose": "bash scripts/diagnose.sh",
+    "postinstall": "electron-builder install-app-deps",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "electron-log": "^5.0.0",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "concurrently": "^8.2.0",
+    "cross-env": "^7.0.3",
+    "electron": "^27.0.0",
+    "electron-builder": "^24.0.0",
+    "nodemon": "^3.0.0",
+    "typescript": "^5.0.0"
+  }
+}

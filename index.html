@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';">
+  <title>Synapses Education Launcher</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      font-size: 3em;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 1.2em;
+      opacity: 0.9;
+      margin-bottom: 40px;
+    }
+
+    .status-card {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 15px;
+      padding: 30px;
+      margin-bottom: 20px;
+    }
+
+    .status-title {
+      font-size: 1.5em;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 0.8em;
+      font-weight: bold;
+    }
+
+    .status-badge.success {
+      background: #10b981;
+    }
+
+    .status-badge.loading {
+      background: #3b82f6;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    button {
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 15px 25px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1em;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .info-item {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .info-label {
+      font-size: 0.85em;
+      opacity: 0.8;
+      margin-bottom: 5px;
+    }
+
+    .info-value {
+      font-size: 1.1em;
+      font-weight: 600;
+    }
+
+    .diagnostic-item {
+      padding: 10px;
+      margin: 8px 0;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .diagnostic-item.passed {
+      border-left: 4px solid #10b981;
+    }
+
+    .diagnostic-item.failed {
+      border-left: 4px solid #ef4444;
+    }
+
+    .spinner {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧠 Synapses Education Launcher</h1>
+    <p class="subtitle">Debug & Diagnostic Dashboard</p>
+
+    <div class="status-card">
+      <div class="status-title">
+        <span>System Status</span>
+        <span class="status-badge success" id="status-badge">
+          <span class="spinner"></span> Loading...
+        </span>
+      </div>
+
+      <div id="diagnostics-container">
+        <p>Running diagnostics...</p>
+      </div>
+
+      <div id="health-container" class="hidden">
+        <h3 style="margin-top: 20px; margin-bottom: 10px;">Health Metrics</h3>
+        <div class="info-grid" id="health-grid"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button onclick="refreshDiagnostics()">
+        🔄 Refresh Diagnostics
+      </button>
+      <button onclick="openLogs()">
+        📋 View Logs
+      </button>
+      <button onclick="clearLogs()">
+        🗑️ Clear Logs
+      </button>
+      <button onclick="window.close()">
+        ❌ Close
+      </button>
+    </div>
+
+    <div class="status-card" style="margin-top: 20px;">
+      <h3>System Information</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">Platform</div>
+          <div class="info-value" id="platform">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Architecture</div>
+          <div class="info-value" id="arch">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Node Version</div>
+          <div class="info-value" id="node-version">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Electron Version</div>
+          <div class="info-value" id="electron-version">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Load system information immediately
+    document.getElementById('platform').textContent = process.platform;
+    document.getElementById('arch').textContent = process.arch;
+    document.getElementById('node-version').textContent = process.version;
+    document.getElementById('electron-version').textContent = process.versions.electron || 'N/A';
+
+    // Load diagnostics
+    async function loadDiagnostics() {
+      try {
+        const diagnostics = await window.electronAPI.getDiagnostics();
+        const container = document.getElementById('diagnostics-container');
+        
+        const allPassed = diagnostics.every(d => d.passed);
+        const statusBadge = document.getElementById('status-badge');
+        
+        if (allPassed) {
+          statusBadge.className = 'status-badge success';
+          statusBadge.textContent = '✓ All Systems Operational';
+        } else {
+          statusBadge.className = 'status-badge error';
+          statusBadge.style.background = '#ef4444';
+          statusBadge.textContent = '⚠ Issues Detected';
+        }
+
+        container.innerHTML = diagnostics.map(d => `
+          <div class="diagnostic-item ${d.passed ? 'passed' : 'failed'}">
+            <span style="font-size: 1.2em;">${d.passed ? '✓' : '✗'}</span>
+            <div style="flex: 1;">
+              <strong>${d.name}</strong><br>
+              <span style="opacity: 0.9; font-size: 0.9em;">${d.message}</span>
+            </div>
+          </div>
+        `).join('');
+
+        // Load health metrics
+        const health = await window.electronAPI.getHealth();
+        const healthContainer = document.getElementById('health-container');
+        const healthGrid = document.getElementById('health-grid');
+        
+        healthGrid.innerHTML = Object.entries(health.checks).map(([key, check]) => `
+          <div class="info-item">
+            <div class="info-label">${key}</div>
+            <div class="info-value">${check.message}</div>
+            <span class="status-badge ${check.status === 'ok' ? 'success' : 'error'}" style="font-size: 0.7em; margin-top: 5px;">
+              ${check.status.toUpperCase()}
+            </span>
+          </div>
+        `).join('');
+        
+        healthContainer.classList.remove('hidden');
+
+      } catch (error) {
+        console.error('Failed to load diagnostics:', error);
+        document.getElementById('diagnostics-container').innerHTML = 
+          '<p style="color: #ef4444;">❌ Failed to load diagnostics</p>';
+      }
+    }
+
+    async function refreshDiagnostics() {
+      location.reload();
+    }
+
+    async function openLogs() {
+      try {
+        const logDir = await window.electronAPI.getLogDirectory();
+        alert('Log directory:\n' + logDir + '\n\nOpening in file manager...');
+        await window.electronAPI.openExternal('file://' + logDir);
+      } catch (error) {
+        alert('Failed to open logs: ' + error.message);
+      }
+    }
+
+    async function clearLogs() {
+      if (confirm('Are you sure you want to clear all logs?')) {
+        try {
+          await window.electronAPI.clearLogs();
+          alert('Logs cleared successfully!');
+          refreshDiagnostics();
+        } catch (error) {
+          alert('Failed to clear logs: ' + error.message);
+        }
+      }
+    }
+
+    // Load diagnostics on page load
+    loadDiagnostics();
+  </script>
+</body>
+</html>
